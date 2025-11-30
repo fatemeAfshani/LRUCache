@@ -51,30 +51,8 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strings"
 )
-
-type Entity struct {
-	value string
-	prev  *Entity
-	next  *Entity
-}
-
-type Cache struct {
-	store map[string]*Entity
-	last  *Entity
-	first *Entity
-}
-
-func newCache(capacity int) *Cache {
-	c := Cache{
-		store: make(map[string]*Entity, capacity),
-	}
-	return &c
-}
-
-func (c *Cache) add(value string) {
-
-}
 
 func main() {
 	cache := newCache(10)
@@ -85,9 +63,14 @@ func main() {
 	for {
 		fmt.Print("> ")
 		input, _ := reader.ReadString('\n')
-		runes := []rune(input)
+		clean := strings.TrimSpace(input)
+		parts := strings.Fields(clean)
 
-		command := string(runes[0])
+		if len(parts) == 0 {
+			fmt.Println("please enter a command.")
+		}
+
+		command := parts[0]
 
 		switch command {
 		case "exit":
@@ -95,9 +78,35 @@ func main() {
 			return
 
 		case "get":
+			if len(parts) != 2 {
+				fmt.Println("command usage: get <key>")
+			}
+			value, err := cache.get(parts[1])
+			if err != nil {
+				fmt.Println(err)
+			} else {
+				fmt.Printf("key: %v , value: %s\n", command[1], value)
+			}
 
 		case "set":
-			cache.add(string(command[1]))
+			if len(parts) != 3 {
+				fmt.Println("command usage: set <key> <value>")
+			}
+
+			cache.add(parts[1], parts[2])
+			fmt.Printf("key: %v was added successfully\n", parts[1])
+
+		case "delete":
+			if len(parts) != 2 {
+				fmt.Println("command usage: delete <key>")
+			}
+
+			err := cache.delete(string(command[1]))
+			if err != nil {
+				fmt.Println(err)
+			} else {
+				fmt.Printf("key: %v was removed successfully\n", parts[1])
+			}
 
 		default:
 			fmt.Println("Unknown command.")
